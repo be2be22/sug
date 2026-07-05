@@ -1,0 +1,40 @@
+// Prisma schema for Suga V2Ray WS Config Admin Panel
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Config {
+  id          String   @id @default(cuid())
+  name        String
+  uuid        String
+  type        String   @default("vless") // vless | vmess
+  address     String   @default("suga.app")
+  port        Int      @default(443)
+  path        String   @default("/ws")
+  sni         String   @default("suga.app")
+  host        String   @default("suga.app")
+  encryption  String   @default("none")
+  security    String   @default("tls")
+  alterId     Int      @default(0)
+  enabled     Boolean  @default(true)
+  lastUsedAt  DateTime?
+  usedBytes   BigInt   @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([enabled])
+  @@index([createdAt])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}

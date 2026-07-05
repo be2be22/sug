@@ -1,0 +1,16 @@
+{
+  "name": "config-ws",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "bun index.ts",
+    "prisma:generate": "prisma generate --schema=../../prisma/schema.prisma"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.11.1",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "prisma": "^6.11.1"
+  }
+}
