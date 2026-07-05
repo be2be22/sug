@@ -16,6 +16,7 @@ import { createServer } from 'http'
 import { Server } from 'socket.io'
 import { PrismaClient } from '@prisma/client'
 import { createConfig, buildShareURL, type ConfigType } from './v2ray.js'
+import { getSystemStats, type SystemStats } from './system-stats.js'
 
 const db = new PrismaClient()
 const httpServer = createServer()
@@ -28,7 +29,16 @@ const io = new Server(httpServer, {
 
 const PORT = 3003
 
-const STATS_INTERVAL_MS = 5000
+const STATS_INTERVAL_MS = 3000
+
+interface StatsPayload {
+  total: number
+  active: number
+  disabled: number
+  totalBytes: string
+  timestamp: string
+  system: SystemStats
+}
 
 interface GenerateConfigPayload {
   name?: string
@@ -90,12 +100,13 @@ async function broadcastList() {
   io.emit('config-list-updated', configs.map(toDTO))
 }
 
-async function computeStats() {
-  const [total, active, disabled, sumBytesAgg] = await Promise.all([
+async function computeStats(): Promise<StatsPayload> {
+  const [total, active, disabled, sumBytesAgg, system] = await Promise.all([
     db.config.count(),
     db.config.count({ where: { enabled: true } }),
     db.config.count({ where: { enabled: false } }),
     db.config.aggregate({ _sum: { usedBytes: true } }),
+    getSystemStats(),
   ])
   return {
     total,
@@ -103,6 +114,7 @@ async function computeStats() {
     disabled,
     totalBytes: (sumBytesAgg._sum.usedBytes ?? BigInt(0)).toString(),
     timestamp: new Date().toISOString(),
+    system,
   }
 }
 

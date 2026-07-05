@@ -23,12 +23,31 @@ export interface ConfigDTO {
   createdAt: string
 }
 
+export interface SystemStats {
+  cpu: {
+    usage: number
+    cores: number
+    model: string
+    loadAvg1: number
+    loadAvg5: number
+    loadAvg15: number
+    uptime: number
+  }
+  memory: {
+    total: number
+    free: number
+    used: number
+    usage: number
+  }
+}
+
 export interface Stats {
   total: number
   active: number
   disabled: number
   totalBytes: string
   timestamp: string
+  system?: SystemStats
 }
 
 export interface GenerateConfigPayload {
